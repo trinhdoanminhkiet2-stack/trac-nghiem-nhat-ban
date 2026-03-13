@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Nhật Bản - Đáp án chuẩn</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            padding: 25px;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stats {
+            background: #34495e;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .question-box {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-left: 5px solid #e74c3c;
+            padding-left: 15px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            font-size: 1rem;
+        }
+        .option:hover:not(.disabled) {
+            background: #ecf0f1;
+            border-color: #3498db;
+        }
+        .option.correct-answer {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        .option.wrong-answer {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        .option.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .option.selected-correct {
+            background: #d4edda;
+            border-color: #28a745;
+            font-weight: bold;
+        }
+        .option.selected-wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        .tf-item {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+        }
+        .tf-text {
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .tf-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        .tf-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            background: white;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .tf-btn:hover:not(.disabled) {
+            background: #ecf0f1;
+            border-color: #3498db;
+        }
+        .tf-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        .tf-btn.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        .tf-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .feedback {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            animation: slideIn 0.3s;
+        }
+        .feedback.correct-feedback {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .feedback.wrong-feedback {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #27ae60;
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container" id="app">
+    <div class="header">
+        <span>🇯🇵 Trắc nghiệm Địa lí Nhật Bản - Đáp án chuẩn</span>
+        <span class="stats" id="stats">0/40 câu đúng</span>
+    </div>
+
+    <div id="questionArea"></div>
+
+    <div class="nav-buttons">
+        <button class="btn btn-primary" id="nextBtn" disabled>⏭ Câu tiếp theo</button>
+        <button class="btn btn-danger" id="resetBtn">🔄 Làm lại (xáo câu)</button>
+    </div>
+
+    <div id="resultArea" style="display: none;" class="result"></div>
+</div>
+
+<script>
+(function() {
+    // ==================== DỮ LIỆU GỐC - ĐÁP ÁN CHÍNH XÁC ====================
+    const originalQuestions = [];
+    
+    // ========== PHẦN I: 36 CÂU TRẮC NGHIỆM ==========
+    const part1Text = [
+        "Quần đảo Nhật Bản nằm ở",
+        "Nhật Bản nằm ở",
+        "Đảo có diện tích lớn nhất Nhật Bản là",
+        "Từ bắc xuống nam, bốn đảo lớn nhất của Nhật Bản lần lượt là",
+        "Đảo lớn nhất ở phía bắc của Nhật Bản là",
+        "Mùa đông kéo dài, khá khắc nghiệt, tuyết rơi nhiều, mùa hè ấm áp là đặc điểm khí hậu của",
+        "Loại rừng chiếm ưu thế ở Nhật Bản là",
+        "Dạng địa hình nào sau đây chiếm phần lớn diện tích tự nhiên của Nhật Bản?",
+        "Khu vực phía Nam của Nhật Bản có khí hậu",
+        "Dạng địa hình chủ yếu của Nhật Bản là",
+        "Đảo nào của Nhật Bản có ít nhất các trung tâm công nghiệp?",
+        "Cây trồng chính của Nhật Bản là",
+        "Khí hậu mùa đông lạnh kéo dài khắc nghiệt, mùa hè ấm áp thể hiện rõ nhất ở đảo nào?",
+        "Nhật Bản nằm trong khu vực hoạt động chủ yếu của gió nào sau đây?",
+        "Ngành công nghiệp nào sau đây chiếm phần lớn giá trị hàng công nghiệp xuất khẩu của Nhật Bản?",
+        "Phát biểu nào sau đây không đúng với tự nhiên Nhật Bản?",
+        "Nơi dòng biển nóng và lạnh gặp nhau ở vùng biển Nhật Bản thường tạo nên",
+        "Vị trí địa lí không tạo nhiều thuận lợi để Nhật Bản",
+        "Đặc điểm nổi bật của dân cư Nhật Bản là",
+        "Phát biểu nào sau đây không đúng với thiên nhiên của Nhật Bản?",
+        "Phát biểu nào sau đây không đúng về dân cư Nhật Bản?",
+        "Dân cư Nhật Bản phân bố tập trung ở",
+        "Phát biểu nào sau đây đúng về đô thị hóa ở Nhật Bản?",
+        "Các trung tâm công nghiệp rất lớn của Nhật Bản là",
+        "Đặc tính nào sau đây nổi bật với người dân Nhật Bản?",
+        "Nhật Bản có",
+        "Phát biểu nào sau đây không đúng về đồng bằng của Nhật Bản?",
+        "Ngành công nghiệp mũi nhọn hiện nay của Nhật Bản là",
+        "Phát biểu nào sau đây không đúng với tự nhiên Nhật Bản?",
+        "Loại hình giao thông vận tải có ý nghĩa quan trọng nhất với ngoại thương của Nhật Bản là",
+        "Dân số Nhật Bản không có đặc điểm nào sau đây?",
+        "Thiên tai gây thiệt hại lớn nhất đối với Nhật Bản là",
+        "Trong cơ cấu GDP của Nhật Bản (năm 2020), khu vực chiếm tỉ trọng lớn nhất là",
+        "Công nghiệp gỗ, giấy tập trung chủ yếu ở đảo Hô-cai-đô do nguyên nhân chủ yếu nào?",
+        "Cho bảng số liệu GDP. Nhận xét đúng với sự tăng trưởng GDP?",
+        "Cho bảng số liệu tốc độ tăng trưởng GDP. Nhận xét đúng?"
+    ];
+
+    const part1Options = [
+        ["A. Đại Tây Dương.", "B. Thái Bình Dương.", "C. Ấn Độ Dương.", "D. Nam Đại Dương."],
+        ["A. Đông Bắc Á.", "B. Nam Á.", "C. Bắc Á.", "D. Tây Nam Á."],
+        ["A. Hô-cai-đô.", "B. Hôn-su.", "C. Xi-cô-cư.", "D. Kiu-xiu."],
+        ["A. Kiu-xiu, Hôn-su, Hô-cai-đô, Xi-cô-cư.", "B. Hôn-su, Hô-cai-đô, Kiu-xiu, Xi-cô-cư.", "C. Hô-cai-đô, Hôn-su, Xi-cô-cư, Kiu-xiu.", "D. Hôn-su, Hô-cai-đô, Xi-cô-cư, Kiu-xiu."],
+        ["A. Hôn-su.", "B. Hô-cai-đô.", "C. Xi-cô-cư.", "D. Kiu-xiu."],
+        ["A. Phía bắc Nhật Bản.", "B. Phía nam Nhật Bản.", "C. Khu vực trung tâm.", "D. Khu vực ven biển."],
+        ["A. Rừng nhiệt đới.", "B. Rừng lá rộng.", "C. Rừng lá kim.", "D. Rừng cận nhiệt ấm."],
+        ["A. Đồi núi.", "B. Bình nguyên.", "C. Cao nguyên.", "D. Đồng bằng."],
+        ["A. Cận xích đạo.", "B. Ôn đới lục địa.", "C. Ôn đới hải dương.", "D. Cận nhiệt đới."],
+        ["A. Đồi núi.", "B. Núi cao.", "C. Cao nguyên.", "D. Đồng bằng."],
+        ["A. Hôn-su.", "B. Hô-cai-đô.", "C. Kiu-xiu.", "D. Xi-cô-cư."],
+        ["A. Lúa mì.", "B. Cà phê.", "C. Lúa gạo.", "D. Cao su."],
+        ["A. Kiu-xiu.", "B. Hô-cai-đô.", "C. Hôn-su.", "D. Xi-cô-cư."],
+        ["A. Gió mùa.", "B. Gió Tây.", "C. Đông cực.", "D. Gió phơn."],
+        ["A. Công nghiệp điện tử.", "B. Công nghiệp chế tạo.", "C. Công nghiệp luyện kim.", "D. Công nghiệp hóa chất."],
+        ["A. Là quần đảo, hình vòng cung.", "B. Có 4 đảo lớn và nhiều đảo nhỏ.", "C. Địa hình chủ yếu là đồi núi.", "D. Tài nguyên khoáng sản giàu có."],
+        ["A. ngư trường nhiều cá.", "B. sóng thần dữ dội.", "C. động đất thường xuyên.", "D. bão lớn hàng năm."],
+        ["A. giao lưu thương mại.", "B. xây dựng hải cảng.", "C. phát triển kinh tế biển.", "D. phòng chống thiên tai."],
+        ["A. dân cư không đồng đều.", "B. tập trung ở miền núi.", "C. tốc độ gia tăng cao.", "D. cơ cấu dân số già."],
+        ["A. Địa hình chủ yếu là đồi núi.", "B. Có khí hậu nhiệt đới lục địa.", "C. Sông ngòi ngắn, độ dốc lớn.", "D. Đồng bằng ven biển nhỏ hẹp."],
+        ["A. Nhật Bản là nước đông dân.", "B. Phần lớn dân ở đô thị ven biển.", "C. Tỉ suất gia tăng tự nhiên cao.", "D. Tỉ lệ người già ngày càng tăng."],
+        ["A. đồng bằng ven biển.", "B. các vùng núi ở giữa.", "C. dọc các dòng sông.", "D. ở các sườn núi thấp."],
+        ["A. Tỉ lệ dân thành thị cao.", "B. Không có siêu đô thị.", "C. Số lượng đô thị rất ít.", "D. Dân số đô thị đang giảm."],
+        ["A. Hô-cai-đô.", "B. Hôn-su.", "C. Xi-cô-cư.", "D. Kiu-xiu."],
+        ["A. Tập trung nhiều vào các đô thị.", "B. Chăm chỉ, kỉ luật.", "C. Người già neo đơn.", "D. Tuổi thọ ngày càng cao."],
+        ["A. vùng biển rộng, đường bờ biển dài.", "B. bờ biển dài, nhiều vũng vịnh.", "C. nhiều vũng vịnh, nhiều dòng biển nóng.", "D. nhiều dòng biển nóng, nhiều đảo."],
+        ["A. Diện tích nhỏ hẹp.", "B. Nằm ở chân núi.", "C. Có đất từ tro núi lửa.", "D. Chủ yếu là châu thổ."],
+        ["A. chế tạo.", "B. điện tử.", "C. xây dựng.", "D. dịch vụ."],
+        ["A. Là quần đảo trải dài.", "B. Nhiều ngư trường lớn.", "C. Nghèo khoáng sản, nhiều thiên tai.", "D. Nhiều đồng bằng phù sa màu mỡ."],
+        ["A. đường biển.", "B. đường ô tô.", "C. đường hàng không.", "D. đường sắt."],
+        ["A. Dân cư tập trung ở ven biển.", "B. Tỉ lệ người già cao.", "C. Gia tăng tự nhiên thấp.", "D. Quy mô dân số tăng nhanh."],
+        ["A. bão.", "B. vòi rồng.", "C. sóng thần.", "D. động đất, núi lửa."],
+        ["A. nông-lâm-ngư.", "B. công nghiệp, xây dựng.", "C. dịch vụ.", "D. thuế sản phẩm."],
+        ["A. Nguyên liệu phong phú.", "B. Vị trí thuận lợi.", "C. Lao động dồi dào.", "D. Cơ sở hạ tầng tốt."],
+        ["A. GDP tăng liên tục.", "B. GDP giảm 2000-2020.", "C. GDP giảm 2010-2020.", "D. GDP tăng theo cấp số nhân."],
+        ["A. Tốc độ tăng nhanh và cao.", "B. Tốc độ tăng giảm.", "C. Tốc độ đạt giá trị cao nhất.", "D. Tốc độ thấp và có xu hướng giảm."]
+    ];
+
+    // ĐÁP ÁN ĐÃ ĐƯỢC CHỈNH SỬA THEO YÊU CẦU
+    const part1Correct = [
+        'B', 'A',           // Câu 1-2
+        'B',                // Câu 3: Đảo lớn nhất -> Hôn-su
+        'C',                // Câu 4: Hô-cai-đô, Hôn-su, Xi-cô-cư, Kiu-xiu
+        'B',                // Câu 5: Đảo lớn nhất phía bắc -> Hô-cai-đô
+        'A',                // Câu 6: Phía bắc Nhật Bản
+        'B',                // Câu 7: Loại rừng ưu thế -> Rừng lá rộng
+        'A',                // Câu 8: Địa hình chiếm phần lớn -> Đồi núi
+        'D',                // Câu 9: Phía Nam -> Cận nhiệt đới
+        'A',                // Câu 10: Địa hình chủ yếu -> Đồi núi
+        'B',                // Câu 11: Đảo có ít trung tâm CN nhất -> Hô-cai-đô
+        'C',                // Câu 12: Cây trồng chính -> Lúa gạo
+        'B',                // Câu 13: Khí hậu khắc nghiệt -> Hô-cai-đô
+        'A',                // Câu 14: Gió mùa
+        'B',                // Câu 15: Công nghiệp chế tạo
+        'D',                // Câu 16: Không đúng -> Tài nguyên giàu có
+        'A',                // Câu 17: Ngư trường nhiều cá
+        'D',                // Câu 18: Không thuận lợi -> phòng chống thiên tai
+        'D',                // Câu 19: Đặc điểm nổi bật dân cư -> cơ cấu dân số già
+        'B',                // Câu 20: Không đúng -> Có khí hậu nhiệt đới lục địa
+        'C',                // Câu 21: Không đúng về dân cư -> Tỉ suất gia tăng cao
+        'A',                // Câu 22: Phân bố tập trung -> đồng bằng ven biển
+        'A',                // Câu 23: Đô thị hóa -> Tỉ lệ dân thành thị cao
+        'B',                // Câu 24: Các trung tâm CN rất lớn -> Hôn-su
+        'B',                // Câu 25: Đặc tính nổi bật -> Chăm chỉ, kỉ luật
+        'A',                // Câu 26: Nhật Bản có -> vùng biển rộng, bờ biển dài
+        'D',                // Câu 27: Không đúng về đồng bằng -> Chủ yếu là châu thổ
+        'B',                // Câu 28: Công nghiệp mũi nhọn -> điện tử
+        'D',                // Câu 29: Không đúng với tự nhiên -> Nhiều đồng bằng phù sa
+        'A',                // Câu 30: Giao thông quan trọng nhất -> đường biển
+        'D',                // Câu 31: Không có đặc điểm -> Quy mô dân số tăng nhanh
+        'D',                // Câu 32: Thiên tai lớn nhất -> động đất, núi lửa
+        'C',                // Câu 33: GDP lớn nhất -> dịch vụ
+        'A',                // Câu 34: Công nghiệp gỗ, giấy -> Nguyên liệu phong phú
+        'C',                // Câu 35: GDP giảm 2010-2020
+        'D'                 // Câu 36: Tốc độ thấp và có xu hướng giảm
+    ];
+
+    for (let i = 0; i < 36; i++) {
+        originalQuestions.push({
+            part: 1,
+            id: i + 1,
+            text: part1Text[i],
+            options: part1Options[i],
+            correct: part1Correct[i],
+            type: 'mcq',
+            answered: false,
+            userAnswer: null
+        });
+    }
+
+    // ========== PHẦN II: 4 CÂU ĐÚNG/SAI ==========
+    const part2Stems = [
+        [
+            "a) Chủ trương đầu tư hiện đại hóa công nghiệp, tăng vốn, gắn với kĩ thuật mới.",
+            "b) Tập trung cao độ vào phát triển tất cả các ngành kinh tế, sản xuất sản phẩm xuất khẩu.",
+            "c) Duy trì cơ cấu hạ tầng, vừa phát triển xí nghiệp lớn, vừa duy trì tổ chức sản xuất nhỏ, thủ công.",
+            "d) Ưu tiên phát triển các ngành công nghiệp nặng, phát triển nhanh các ngành tài chính."
+        ],
+        [
+            "a) Năm 1973 nền kinh tế Nhật Bản bị tàn phá nặng nề.",
+            "b) Giai đoạn 1952 – 1973 tốc độ tăng trưởng kinh tế của Nhật Bản đạt trên 10%/năm.",
+            "c) Năm 1952 là giai đoạn suy thoái kinh tế do ảnh hưởng của cuộc khủng hoảng dầu mỏ.",
+            "d) Sau Chiến tranh thế giới thứ hai, cả nước bắt tay vào công cuộc tái thiết đất nước."
+        ],
+        [
+            "a) Tỉ lệ dân số từ 15 đến 64 tuổi có xu hướng giảm.",
+            "b) Nhật Bản có cơ cấu dân số trẻ, tỉ lệ nhóm người già tăng nhanh.",
+            "c) Nhật Bản có cơ cấu dân số già, tỉ lệ nhóm trẻ em liên tục giảm.",
+            "d) Biểu đồ tròn là dạng thích hợp nhất thể hiện cơ cấu dân số theo nhóm tuổi năm 2000 và 2020."
+        ],
+        [
+            "a) Trị giá xuất khẩu luôn lớn hơn trị giá nhập khẩu.",
+            "b) Nhật Bản có mức xuất khẩu khá thấp so với qui mô GDP.",
+            "c) Trị giá xuất khẩu và nhập khẩu đều tăng.",
+            "d) Trị giá xuất khẩu và nhập khẩu đều giảm."
+        ]
+    ];
+
+    const part2Correct = [
+        { a: true, b: false, c: true, d: true },   // Câu 1: a,c,d đúng; b sai
+        { a: false, b: true, c: false, d: true },  // Câu 2: b,d đúng; a,c sai
+        { a: true, b: false, c: true, d: true },   // Câu 3: a,c,d đúng; b sai
+        { a: false, b: true, c: true, d: false }   // Câu 4: b,c đúng; a,d sai
+    ];
+
+    for (let i = 0; i < 4; i++) {
+        originalQuestions.push({
+            part: 2,
+            id: i + 1,
+            text: `Câu II.${i + 1} (Đúng/Sai)`,
+            substems: part2Stems[i],
+            correctSub: part2Correct[i],
+            type: 'tf',
+            answered: false,
+            userAnswers: {}
+        });
+    }
+
+    // ==================== BIẾN TOÀN CỤC ====================
+    let questions = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let autoNextTimeout = null;
+
+    // ==================== HÀM TIỆN ÍCH ====================
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function resetQuiz() {
+        questions = shuffleArray([...originalQuestions.map(q => {
+            if (q.type === 'mcq') {
+                return { ...q, answered: false, userAnswer: null };
+            } else {
+                return { ...q, answered: false, userAnswers: {} };
+            }
+        })]);
+        
+        currentIndex = 0;
+        correctCount = 0;
+        
+        if (autoNextTimeout) {
+            clearTimeout(autoNextTimeout);
+            autoNextTimeout = null;
+        }
+        
+        updateStats();
+        renderCurrentQuestion();
+        document.getElementById('resultArea').style.display = 'none';
+        document.getElementById('nextBtn').disabled = true;
+    }
+
+    function updateStats() {
+        document.getElementById('stats').innerText = `${correctCount}/${questions.length} câu đúng`;
+    }
+
+    function getRandomUnansweredIndex() {
+        const unanswered = [];
+        for (let i = 0; i < questions.length; i++) {
+            if (!questions[i].answered) unanswered.push(i);
+        }
+        if (unanswered.length === 0) return -1;
+        return unanswered[Math.floor(Math.random() * unanswered.length)];
+    }
+
+    function autoNextQuestion() {
+        if (autoNextTimeout) clearTimeout(autoNextTimeout);
+        
+        autoNextTimeout = setTimeout(() => {
+            const nextIdx = getRandomUnansweredIndex();
+            if (nextIdx !== -1) {
+                currentIndex = nextIdx;
+                renderCurrentQuestion();
+            } else {
+                document.getElementById('resultArea').style.display = 'block';
+                document.getElementById('resultArea').innerHTML = `🎉 Hoàn thành! Bạn đã đúng ${correctCount}/${questions.length} câu.`;
+            }
+            autoNextTimeout = null;
+        }, 1500);
+    }
+
+    // ==================== RENDER CÂU HỎI ====================
+    function renderCurrentQuestion() {
+        const q = questions[currentIndex];
+        const partMap = {1: 'I', 2: 'II'};
+        
+        let html = `<div class="question-text">Câu ${currentIndex + 1} (Phần ${partMap[q.part]}): ${q.text}</div>`;
+
+        if (q.type === 'mcq') {
+            html += `<div class="options">`;
+            q.options.forEach((opt, idx) => {
+                const letter = opt.charAt(0);
+                let optionClass = 'option';
+                
+                if (q.answered) {
+                    optionClass += ' disabled';
+                }
+                
+                if (q.userAnswer === letter) {
+                    if (letter === q.correct) {
+                        optionClass += ' selected-correct';
+                    } else {
+                        optionClass += ' selected-wrong';
+                    }
+                }
+                
+                html += `<div class="${optionClass}" onclick="selectMCQ('${letter}')">${opt}</div>`;
+            });
+            html += `</div>`;
+            
+            if (q.answered) {
+                html += `<div class="feedback correct-feedback">✅ Đúng rồi! Chuẩn bị chuyển câu...</div>`;
+            }
+        } 
+        else if (q.type === 'tf') {
+            html += `<div class="tf-container">`;
+            
+            for (let s = 0; s < q.substems.length; s++) {
+                const subLetter = String.fromCharCode(97 + s);
+                const subText = q.substems[s];
+                const userValue = q.userAnswers[subLetter];
+                const correctValue = q.correctSub[subLetter];
+                
+                html += `<div class="tf-item">`;
+                html += `<div class="tf-text">${subText}</div>`;
+                html += `<div class="tf-buttons">`;
+                
+                let trueClass = 'tf-btn';
+                let falseClass = 'tf-btn';
+                
+                if (q.answered) {
+                    trueClass += ' disabled';
+                    falseClass += ' disabled';
+                }
+                
+                if (userValue === true) {
+                    trueClass += userValue === correctValue ? ' correct' : ' wrong';
+                }
+                if (userValue === false) {
+                    falseClass += userValue === correctValue ? ' correct' : ' wrong';
+                }
+                
+                html += `<span class="${trueClass}" onclick="selectTF('${subLetter}', true)">Đúng</span>`;
+                html += `<span class="${falseClass}" onclick="selectTF('${subLetter}', false)">Sai</span>`;
+                html += `</div>`;
+                
+                if (userValue !== undefined && !q.answered) {
+                    if (userValue === correctValue) {
+                        html += `<div style="color: #28a745; margin-top: 5px; font-weight: bold;">✅ Đúng!</div>`;
+                    } else {
+                        html += `<div style="color: #dc3545; margin-top: 5px; font-weight: bold;">❌ Sai! Đáp án đúng là: ${correctValue ? 'Đúng' : 'Sai'}</div>`;
+                    }
+                }
+                
+                html += `</div>`;
+            }
+            
+            html += `</div>`;
+        }
+
+        document.getElementById('questionArea').innerHTML = html;
+        document.getElementById('nextBtn').disabled = true;
+    }
+
+    // ==================== XỬ LÝ SỰ KIỆN ====================
+    window.selectMCQ = function(letter) {
+        const q = questions[currentIndex];
+        
+        if (q.answered) return;
+        
+        q.userAnswer = letter;
+        
+        if (letter === q.correct) {
+            q.answered = true;
+            correctCount++;
+            updateStats();
+            renderCurrentQuestion();
+            autoNextQuestion();
+        } else {
+            renderCurrentQuestion();
+        }
+    };
+
+    window.selectTF = function(subLetter, value) {
+        const q = questions[currentIndex];
+        
+        if (q.answered) return;
+        
+        q.userAnswers[subLetter] = value;
+        
+        const allAnswered = q.substems.every((_, idx) => {
+            const sub = String.fromCharCode(97 + idx);
+            return q.userAnswers[sub] !== undefined;
+        });
+        
+        if (allAnswered) {
+            let allCorrect = true;
+            for (let s = 0; s < q.substems.length; s++) {
+                const sub = String.fromCharCode(97 + s);
+                if (q.userAnswers[sub] !== q.correctSub[sub]) {
+                    allCorrect = false;
+                    break;
+                }
+            }
+            
+            if (allCorrect) {
+                q.answered = true;
+                correctCount++;
+                updateStats();
+                renderCurrentQuestion();
+                autoNextQuestion();
+                return;
+            }
+        }
+        
+        renderCurrentQuestion();
+    };
+
+    // ==================== SỰ KIỆN NÚT ====================
+    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+
+    // Khởi tạo
+    resetQuiz();
+})();
+</script>
+</body>
+</html>
